@@ -1,0 +1,114 @@
+{
+ "comprehensiveness_new_non_gherkin": {
+  "1.5_country_strategy_or_mou": {
+   "Country Strategy or MOU": 0.0
+  },
+  "1.8_country_budgets": {
+   "Country budget available 1 year forward": 0.0,
+   "Country budget available 2 years forward": 0.0,
+   "Country budget available 3 years forward": 0.0
+  },
+  "4.7_organisation_identifiers": {
+   "Implementing Org Transaction Valid Refs": 0.0,
+   "Receiver Org Transaction Valid Refs": 0.0
+  },
+  "4.9_traceability": {
+   "Downward traceability": 0.0,
+   "Upward traceability": 0.9856115107913669,
+   "Provider organisation reference": 0.0
+  }
+ },
+ "not_assessed": {},
+ "validation_summary_precalc": {
+  "documents": 663,
+  "documents_with_error": 127
+ },
+ "assessment_new": {
+  "dimensions": {
+   "comprehensiveness": {
+    "components": {
+     "basic": {
+      "category_number": 1,
+      "category": "good",
+      "value": 0.8945747323086896
+     },
+     "advanced": {
+      "category_number": 1,
+      "category": "good",
+      "value": 0.3537661936288558
+     },
+     "financials": {
+      "category_number": 1,
+      "category": "good",
+      "value": 0.572215663124754
+     },
+     "organisation": {
+      "category_number": 0,
+      "category": "needs_improvement",
+      "value": 0.0
+     }
+    },
+    "category_number": 0,
+    "category": "needs_improvement"
+   },
+   "coverage": {
+    "components": {
+     "coverage": {
+      "category_number": 0,
+      "category": "needs_improvement",
+      "value": 0.0
+     },
+     "disaggregation": {
+      "category_number": 3,
+      "category": "excellent",
+      "value": 4.0
+     }
+    },
+    "category_number": 0,
+    "category": "needs_improvement"
+   },
+   "timeliness": {
+    "components": {
+     "frequency": {
+      "category_number": 1,
+      "category": "good",
+      "value": 1
+     },
+     "timelag": {
+      "category_number": 1,
+      "category": "good",
+      "value": 1
+     }
+    },
+    "category_number": 1,
+    "category": "good"
+   },
+   "availability": {
+    "components": {
+     "no_error": {
+      "category_number": 1,
+      "category": "good",
+      "value": 0.808446455505279
+     },
+     "no_critical": {
+      "category_number": 0,
+      "category": "needs_improvement",
+      "value": false
+     },
+     "downloadable": {
+      "category_number": 3,
+      "category": "excellent",
+      "value": true
+     }
+    },
+    "category_number": 0,
+    "category": "needs_improvement"
+   }
+  },
+  "overall": {
+   "category_number": 0,
+   "category": "needs_improvement"
+  }
+ },
+ "data_downloaded": "2026-12-06T14:35:42Z"
+}
