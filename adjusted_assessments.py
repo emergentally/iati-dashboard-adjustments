@@ -2,8 +2,8 @@
 
 A prototype for a temporary workaround. Several agreed changes to the tests
 are not in IATI-Stats yet. This takes the Dashboard's own inputs, replaces
-four indicators with figures recalculated elsewhere in this folder, and works
-out the ratings again:
+four indicators and the count of files with Validator errors with figures
+recalculated elsewhere in this folder, and works out the ratings again:
 
   1.5 country strategies    country_strategies_and_budgets_all_publishers.py
   1.8 country budgets       country_strategies_and_budgets_all_publishers.py
@@ -11,10 +11,16 @@ out the ratings again:
       identifiers
   4.9 traceability          traceability_all_publishers.py (the proposed rules)
                             and upward_traceability_all_publishers.py
+  files with Validator      availability_all_publishers.py (both proposed
+  errors                    changes together)
 
-Everything else is left as the Dashboard has it.
+Everything else is left as the Dashboard has it. Files with errors are
+counted among the files the Validator has a report for: a file it could not
+download has none, and fails the Dashboard's download test instead. The
+Dashboard's own count stands where availability_all_publishers.py has not been
+run, or where the Validator has no report for any of a publisher's files.
 
-For each publisher it writes adjusted/<publisher>.json with four keys:
+For each publisher it writes adjusted/<publisher>.json with these keys:
 
   comprehensiveness_new_non_gherkin   the four indicators, in the shape of the
                                       Dashboard's stats; a test that is not
@@ -24,13 +30,16 @@ For each publisher it writes adjusted/<publisher>.json with four keys:
                                       Dashboard's stats
   data_downloaded                     when the IATI data behind the
                                       recalculated figures was downloaded
+  validation_summary_precalc          the recalculated counts of files and of
+                                      files with errors; left out where the
+                                      Dashboard's own counts stand
 
 and adjusted_assessments.csv, which sets the Dashboard's ratings beside the
 adjusted ones.
 
 Run:  python adjusted_assessments.py SNAPSHOT_DIR
 
-Run the four scripts above first.
+Run the scripts above first.
 """
 import csv, gzip, json, sys
 from pathlib import Path
@@ -45,12 +54,15 @@ from traceability_all_publishers import data_downloaded
 HERE = Path(__file__).parent
 OUT_DIR = HERE / "adjusted"
 OUT = HERE / "adjusted_assessments.csv"
+AVAILABILITY = "availability_all_publishers.csv"
 TRACEABILITY = "4.9_traceability"
 DOWNWARD_TEST, UPWARD_TEST = "Downward traceability", "Upward traceability"
 PROVIDER_REFERENCE_TEST = "Provider organisation reference"
 
 
 def results(filename):
+    if not (HERE / filename).exists():
+        return {}
     with (HERE / filename).open() as f:
         return {row["publisher"]: row for row in csv.DictReader(f)}
 
@@ -109,6 +121,16 @@ def traceability_tests(downward, upward):
     return {TRACEABILITY: tests}, {TRACEABILITY: reasons}
 
 
+def files_with_errors(row):
+    """The recalculated counts of files, or None where the Dashboard's own counts stand."""
+    if row is None:
+        return None
+    with_report = int(row["files"]) - int(row["files_without_report"])
+    if not with_report:
+        return None
+    return {"documents": with_report, "documents_with_error": int(row["with_error_a_and_b"])}
+
+
 def categories(assessment):
     """The category of each dimension, each comprehensiveness component, and overall."""
     found = {"overall": assessment["overall"]["category"]}
@@ -125,6 +147,7 @@ def main():
     identifiers = results("organisation_identifiers_all_publishers.csv")
     downward = results("traceability_all_publishers.csv")
     upward = results("upward_traceability_all_publishers.csv")
+    availability = results(AVAILABILITY)
 
     downloaded = data_downloaded(refresh=False)
     OUT_DIR.mkdir(exist_ok=True)
@@ -138,13 +161,17 @@ def main():
                                traceability_tests(downward[publisher], upward[publisher])):
             non_gherkin.update(tests)
             not_assessed.update({indicator: found for indicator, found in reasons.items() if found})
-        adjusted = assess(stats, non_gherkin)
-        (OUT_DIR / f"{publisher}.json").write_text(json.dumps({
-            "comprehensiveness_new_non_gherkin": non_gherkin,
-            "not_assessed": not_assessed,
-            "assessment_new": adjusted,
-            "data_downloaded": downloaded,
-        }, indent=1))
+        output = {"comprehensiveness_new_non_gherkin": non_gherkin, "not_assessed": not_assessed}
+        files = files_with_errors(availability.get(publisher))
+        if files:
+            # The Dashboard's count of critical findings stands.
+            summary = {**(stats.get("validation_summary_precalc") or {}), **files}
+            adjusted = assess(stats, non_gherkin, summary)
+            output["validation_summary_precalc"] = files
+        else:
+            adjusted = assess(stats, non_gherkin)
+        output.update({"assessment_new": adjusted, "data_downloaded": downloaded})
+        (OUT_DIR / f"{publisher}.json").write_text(json.dumps(output, indent=1))
 
         before, after = categories(assess(stats)), categories(adjusted)
         row = {"publisher": publisher}

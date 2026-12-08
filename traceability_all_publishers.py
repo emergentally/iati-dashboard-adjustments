@@ -90,6 +90,21 @@ def quoted(text):
     return "'" + text.replace("'", "''") + "'"
 
 
+def current_activities(publisher, today):
+    """Identifiers of the publisher's current activities, from the cached downloads.
+
+    Current follows the dashboard-tests step "the activity is current".
+    """
+    cutoff = today.replace(year=today.year - 1).isoformat()
+    acts = json.loads((CACHE / f"{publisher}_activities.json").read_text())
+    trans = json.loads((CACHE / f"{publisher}_transactions.json").read_text())
+    recent = {t["iatiidentifier"] for t in trans
+              if t["type"] in COMMIT | DISB | EXP and (t["latest"] or "")[:10] > cutoff}
+    return {a["iatiidentifier"] for a in acts
+            if str(a["status"]) == "2" or (a["plannedend"] or "")[:10] > cutoff
+            or (a["actualend"] or "")[:10] > cutoff or a["iatiidentifier"] in recent}
+
+
 def data_downloaded(refresh):
     """When the IATI data the datasette holds was downloaded, as an ISO date-time in UTC."""
     row = cached("tables_metadata.json", lambda: query("select data_dump_updated_at from metadata"), refresh)[0]

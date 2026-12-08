@@ -11,8 +11,9 @@ SNAPSHOT_DIR holds one <publisher>.json.gz per publisher, as saved from the
 Dashboard API with ?show_stats=1. Prints every difference between the
 Dashboard's assessment and this one, and a count of publishers that match.
 
-`assess(stats, non_gherkin=...)` is the entry point for swapping inputs: pass
-replacement ratios for the four indicators that are not Gherkin tests.
+`assess(stats, non_gherkin=..., validation_summary=...)` is the entry point
+for swapping inputs: pass replacement ratios for the four indicators that are
+not Gherkin tests, or replacement counts of files with Validator errors.
 
 The comprehensiveness and availability thresholds are read from the API
 (assessment_new_thresholds). The coverage and timeliness thresholds are not
@@ -112,8 +113,7 @@ def timeliness(stats):
     return rated(number, components)
 
 
-def availability(stats, thresholds):
-    summary = stats.get("validation_summary_precalc") or {}
+def availability(stats, thresholds, summary):
     if "documents_with_error" in summary and "documents" in summary:
         no_error = 1 - summary["documents_with_error"] / summary["documents"]
     else:
@@ -139,21 +139,24 @@ def overall(dimensions):
     return {"category_number": number, "category": CATEGORIES[number]}
 
 
-def assess(stats, non_gherkin=None):
+def assess(stats, non_gherkin=None, validation_summary=None):
     """The assessment for one publisher's stats.
 
     `non_gherkin` replaces stats["comprehensiveness_new_non_gherkin"]: the
     ratios for country strategies, country budgets, traceability and
-    organisation identifiers.
+    organisation identifiers. `validation_summary` replaces
+    stats["validation_summary_precalc"]: the Validator's counts of files.
     """
     thresholds = stats["assessment_new_thresholds"]
     if non_gherkin is None:
         non_gherkin = stats.get("comprehensiveness_new_non_gherkin") or {}
+    if validation_summary is None:
+        validation_summary = stats.get("validation_summary_precalc") or {}
     dimensions = {
         "comprehensiveness": weakest(thresholds["comprehensiveness"], comprehensiveness_scores(stats, non_gherkin)),
         "coverage": coverage(stats),
         "timeliness": timeliness(stats),
-        "availability": availability(stats, thresholds["availability"]),
+        "availability": availability(stats, thresholds["availability"], validation_summary),
     }
     return {"dimensions": dimensions, "overall": overall(dimensions)}
 
