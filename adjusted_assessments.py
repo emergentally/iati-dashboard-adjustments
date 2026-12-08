@@ -13,6 +13,9 @@ recalculated elsewhere in this folder, and works out the ratings again:
                             and upward_traceability_all_publishers.py
   files with Validator      availability_all_publishers.py (both proposed
   errors                    changes together)
+  tests assessed at         hierarchy_exclusions_by_test.py
+  different hierarchy
+  levels
 
 Everything else is left as the Dashboard has it. Files with errors are
 counted among the files the Validator has a report for: a file it could not
@@ -33,6 +36,14 @@ For each publisher it writes adjusted/<publisher>.json with these keys:
   validation_summary_precalc          the recalculated counts of files and of
                                       files with errors; left out where the
                                       Dashboard's own counts stand
+  gherkin_tests_hierarchy_exclusions  the results of indicators whose tests are
+                                      assessed at different hierarchy levels,
+                                      in the shape of the Dashboard's stats
+  hierarchy_exclusions_by_test        {indicator: {test: levels left out}} for
+                                      those indicators
+
+The last two are left out for a publisher with no exclusions listed test by
+test.
 
 and adjusted_assessments.csv, which sets the Dashboard's ratings beside the
 adjusted ones.
@@ -45,6 +56,7 @@ import csv, gzip, json, sys
 from pathlib import Path
 
 from reproduce_assessment import assess
+import hierarchy_exclusions_by_test
 from country_strategies_and_budgets_all_publishers import BUDGET_TESTS, BUDGETS, NGO_TYPES, STRATEGY, STRATEGY_TEST
 from organisation_identifiers_all_publishers import IMPLEMENTING_TEST, RECEIVER_TEST
 from organisation_identifiers_all_publishers import INDICATOR as ORGANISATION_IDENTIFIERS
@@ -148,6 +160,7 @@ def main():
     downward = results("traceability_all_publishers.csv")
     upward = results("upward_traceability_all_publishers.csv")
     availability = results(AVAILABILITY)
+    by_test = hierarchy_exclusions_by_test.listed_exclusions()
 
     downloaded = data_downloaded(refresh=False)
     OUT_DIR.mkdir(exist_ok=True)
@@ -162,14 +175,18 @@ def main():
             non_gherkin.update(tests)
             not_assessed.update({indicator: found for indicator, found in reasons.items() if found})
         output = {"comprehensiveness_new_non_gherkin": non_gherkin, "not_assessed": not_assessed}
+        summary = None
         files = files_with_errors(availability.get(publisher))
         if files:
             # The Dashboard's count of critical findings stands.
             summary = {**(stats.get("validation_summary_precalc") or {}), **files}
-            adjusted = assess(stats, non_gherkin, summary)
             output["validation_summary_precalc"] = files
-        else:
-            adjusted = assess(stats, non_gherkin)
+        gherkin = None
+        if publisher in by_test:
+            gherkin, exclusions = hierarchy_exclusions_by_test.adjusted(stats, by_test[publisher])
+            output["gherkin_tests_hierarchy_exclusions"] = gherkin
+            output["hierarchy_exclusions_by_test"] = exclusions
+        adjusted = assess(stats, non_gherkin, summary, gherkin)
         output.update({"assessment_new": adjusted, "data_downloaded": downloaded})
         (OUT_DIR / f"{publisher}.json").write_text(json.dumps(output, indent=1))
 

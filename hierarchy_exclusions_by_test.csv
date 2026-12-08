@@ -1,0 +1,7 @@
+reporting_org_short_name,feature_key,test_key,hierarchy_excluded
+ec-intpa,4.8_documents,,2
+ec-intpa,4.8_documents,4.8.3_tender;4.8.4_contract,1
+ec-near,4.8_documents,,2
+ec-near,4.8_documents,4.8.3_tender;4.8.4_contract,1
+ec-fpi,4.8_documents,,2
+ec-fpi,4.8_documents,4.8.3_tender;4.8.4_contract,1

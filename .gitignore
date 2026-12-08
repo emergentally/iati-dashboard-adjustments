@@ -3,4 +3,5 @@ cache
 snapshots/
 adjusted/
 *.csv
+!hierarchy_exclusions_by_test.csv
 __pycache__/

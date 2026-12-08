@@ -19,6 +19,7 @@ It is meant to be deleted once the Dashboard applies these rules itself.
 | 4.7 Organisation identifiers | [dashboard-tests issue 6](https://github.com/IATI/dashboard-tests/issues/6) | `organisation_identifiers_all_publishers.py` |
 | 4.9 Traceability | [dashboard-tests issue 5](https://github.com/IATI/dashboard-tests/issues/5) | `traceability_all_publishers.py`, `upward_traceability_all_publishers.py` |
 | Files with Validator errors (Availability) | Count only the rules in `validator_rules_kept_as_errors.txt`, and only errors on current activities | `availability_all_publishers.py` |
+| 4.8 Documents, for publishers that put different documents at different hierarchy levels | [IATI-Stats issue 205](https://github.com/IATI/IATI-Stats/issues/205), with the exclusions listed in `hierarchy_exclusions_by_test.csv` | `hierarchy_exclusions_by_test.py` |
 
 Each script's opening comment sets out the rules it applies. Everything else
 in a publisher's assessment is taken from the Dashboard API unchanged.
@@ -65,6 +66,9 @@ Each `adjusted/<publisher>.json` has:
   statistics.
 - `data_downloaded`: when the IATI data behind the recalculated figures was
   downloaded.
+- `gherkin_tests_hierarchy_exclusions` and `hierarchy_exclusions_by_test`: for
+  a publisher with exclusions listed test by test, the results of the
+  indicators concerned and the levels each test is left out at.
 - `validation_summary_precalc`: the recalculated counts of files and of files
   with errors, among the files the Validator has a report for. It is left out
   where the Dashboard's own counts stand: when the Validator step did not run,

@@ -11,9 +11,10 @@ SNAPSHOT_DIR holds one <publisher>.json.gz per publisher, as saved from the
 Dashboard API with ?show_stats=1. Prints every difference between the
 Dashboard's assessment and this one, and a count of publishers that match.
 
-`assess(stats, non_gherkin=..., validation_summary=...)` is the entry point
-for swapping inputs: pass replacement ratios for the four indicators that are
-not Gherkin tests, or replacement counts of files with Validator errors.
+`assess(stats, non_gherkin=..., validation_summary=..., gherkin=...)` is the
+entry point for swapping inputs: pass replacement ratios for the four
+indicators that are not Gherkin tests, replacement counts of files with
+Validator errors, or replacement results for Gherkin tests.
 
 The comprehensiveness and availability thresholds are read from the API
 (assessment_new_thresholds). The coverage and timeliness thresholds are not
@@ -57,9 +58,9 @@ def weakest(thresholds_by_component, scores):
     return rated(min(c["category_number"] for c in components.values()), components)
 
 
-def test_ratios(stats, non_gherkin):
+def test_ratios(stats, non_gherkin, gherkin):
     ratios = {}
-    for indicator, tests in (stats.get("gherkin_tests_hierarchy_exclusions") or {}).items():
+    for indicator, tests in {**(stats.get("gherkin_tests_hierarchy_exclusions") or {}), **gherkin}.items():
         if indicator == "current_data":
             continue
         ratios[indicator] = {}
@@ -70,10 +71,10 @@ def test_ratios(stats, non_gherkin):
     return ratios
 
 
-def comprehensiveness_scores(stats, non_gherkin):
+def comprehensiveness_scores(stats, non_gherkin, gherkin):
     """Each component's score: the mean of its indicators, each the mean of its tests."""
     by_section = {}
-    for indicator, tests in test_ratios(stats, non_gherkin).items():
+    for indicator, tests in test_ratios(stats, non_gherkin, gherkin).items():
         measured = [ratio for ratio in tests.values() if ratio is not None]
         if measured:
             by_section.setdefault(indicator.split(".")[0], []).append(mean(measured))
@@ -139,13 +140,15 @@ def overall(dimensions):
     return {"category_number": number, "category": CATEGORIES[number]}
 
 
-def assess(stats, non_gherkin=None, validation_summary=None):
+def assess(stats, non_gherkin=None, validation_summary=None, gherkin=None):
     """The assessment for one publisher's stats.
 
     `non_gherkin` replaces stats["comprehensiveness_new_non_gherkin"]: the
     ratios for country strategies, country budgets, traceability and
     organisation identifiers. `validation_summary` replaces
     stats["validation_summary_precalc"]: the Validator's counts of files.
+    `gherkin` replaces the results of the indicators it names in
+    stats["gherkin_tests_hierarchy_exclusions"].
     """
     thresholds = stats["assessment_new_thresholds"]
     if non_gherkin is None:
@@ -153,7 +156,7 @@ def assess(stats, non_gherkin=None, validation_summary=None):
     if validation_summary is None:
         validation_summary = stats.get("validation_summary_precalc") or {}
     dimensions = {
-        "comprehensiveness": weakest(thresholds["comprehensiveness"], comprehensiveness_scores(stats, non_gherkin)),
+        "comprehensiveness": weakest(thresholds["comprehensiveness"], comprehensiveness_scores(stats, non_gherkin, gherkin or {})),
         "coverage": coverage(stats),
         "timeliness": timeliness(stats),
         "availability": availability(stats, thresholds["availability"], validation_summary),
