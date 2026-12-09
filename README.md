@@ -23,8 +23,9 @@ It is meant to be deleted once the Dashboard applies these rules itself.
 
 Each script's opening comment sets out the rules it applies. Everything else
 in a publisher's assessment is taken from the Dashboard API unchanged.
-`validator_rules.py` also publishes `validator_rules.json`, the Validator's
-error rules with each marked as counted or not, for the frontend to show.
+`validator_rules.py` also publishes `validator_rules.json` for the frontend to
+show: the error rules the consultation reviewed, those kept as errors and
+those in `validator_rules_no_longer_errors.txt`, each marked as counted or not.
 `reproduce_assessment.py` works out the ratings the way the Dashboard does;
 run on its own, it checks that it gives the Dashboard's ratings from the
 Dashboard's inputs.
