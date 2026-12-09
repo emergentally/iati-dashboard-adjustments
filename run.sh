@@ -11,3 +11,5 @@ python organisation_identifiers_all_publishers.py snapshots
 rm -f availability_all_publishers.csv
 python availability_all_publishers.py snapshots || echo "Files with Validator errors were not recalculated."
 python adjusted_assessments.py snapshots
+# The list of Validator rules, for the frontend to show beside the counts.
+python validator_rules.py || echo "The list of Validator rules was not written."
