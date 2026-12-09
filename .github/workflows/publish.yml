@@ -17,12 +17,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  calculate:
     runs-on: ubuntu-latest
     timeout-minutes: 180
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,5 +44,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: adjusted
+
+  # A job of its own, so that it starts only once the figures are uploaded and
+  # can be run again without calculating them again.
+  publish:
+    needs: calculate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
