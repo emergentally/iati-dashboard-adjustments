@@ -33,6 +33,7 @@ For each publisher it writes adjusted/<publisher>.json with these keys:
                                       Dashboard's stats
   data_downloaded                     when the IATI data behind the
                                       recalculated figures was downloaded
+  calculated                          when these figures were calculated
   validation_summary_precalc          the recalculated counts of files and of
                                       files with errors; left out where the
                                       Dashboard's own counts stand
@@ -52,7 +53,7 @@ Run:  python adjusted_assessments.py SNAPSHOT_DIR
 
 Run the scripts above first.
 """
-import csv, gzip, json, sys
+import csv, datetime, gzip, json, sys
 from pathlib import Path
 
 from reproduce_assessment import assess
@@ -163,6 +164,7 @@ def main():
     by_test = hierarchy_exclusions_by_test.listed_exclusions()
 
     downloaded = data_downloaded(refresh=False)
+    calculated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     OUT_DIR.mkdir(exist_ok=True)
     rows = []
     for snapshot in snapshots:
@@ -187,7 +189,7 @@ def main():
             output["gherkin_tests_hierarchy_exclusions"] = gherkin
             output["hierarchy_exclusions_by_test"] = exclusions
         adjusted = assess(stats, non_gherkin, summary, gherkin)
-        output.update({"assessment_new": adjusted, "data_downloaded": downloaded})
+        output.update({"assessment_new": adjusted, "data_downloaded": downloaded, "calculated": calculated})
         (OUT_DIR / f"{publisher}.json").write_text(json.dumps(output, indent=1))
 
         before, after = categories(assess(stats)), categories(adjusted)

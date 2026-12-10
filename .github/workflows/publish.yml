@@ -3,9 +3,10 @@ name: Publish adjusted figures
 on:
   workflow_dispatch:
   schedule:
-    # Daily at 07:30 UTC, after the Dashboard's statistics and IATI Tables
-    # have refreshed for the day.
-    - cron: "30 7 * * *"
+    # Daily at 07:17 UTC, after the Dashboard's statistics and IATI Tables
+    # have refreshed for the day. Not on the hour or the half hour, when
+    # GitHub starts scheduled runs latest.
+    - cron: "17 7 * * *"
 
 permissions:
   contents: read
