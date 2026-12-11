@@ -3,10 +3,10 @@ name: Publish adjusted figures
 on:
   workflow_dispatch:
   schedule:
-    # Daily at 07:17 UTC, after the Dashboard's statistics and IATI Tables
-    # have refreshed for the day. Not on the hour or the half hour, when
-    # GitHub starts scheduled runs latest.
-    - cron: "17 7 * * *"
+    # Four times a day, because GitHub starts scheduled runs hours late and
+    # sometimes skips them. Not on the hour or the half hour, when it starts
+    # them latest.
+    - cron: "17 1,7,13,19 * * *"
 
 permissions:
   contents: read
@@ -33,6 +33,21 @@ jobs:
           path: cache/validator
           key: validator-reports-${{ github.run_id }}
           restore-keys: validator-reports-
+      # What was fetched from IATI Tables, kept until it downloads the IATI data
+      # again, so that only the first run after that queries it in full.
+      - name: Find when IATI Tables last downloaded the IATI data
+        id: tables
+        run: |
+          downloaded=$(python -c "from traceability_all_publishers import data_downloaded; print(data_downloaded(refresh=True))")
+          echo "downloaded=$(echo "$downloaded" | tr -d ':')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v4
+        id: tables-results
+        with:
+          path: cache/traceability_all
+          key: tables-results-${{ steps.tables.outputs.downloaded }}
+      # These come from the Dashboard, not IATI Tables, so every run fetches them.
+      - name: Remove the Dashboard statistics kept with the IATI Tables results
+        run: rm -f cache/traceability_all/*_country_stats.json
       - name: Calculate the adjusted figures
         run: ./run.sh
         env:
@@ -42,6 +57,11 @@ jobs:
         with:
           path: cache/validator
           key: validator-reports-${{ github.run_id }}
+      - uses: actions/cache/save@v4
+        if: success() && steps.tables-results.outputs.cache-hit != 'true'
+        with:
+          path: cache/traceability_all
+          key: tables-results-${{ steps.tables.outputs.downloaded }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: adjusted

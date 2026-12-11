@@ -83,7 +83,10 @@ Each `adjusted/<publisher>.json` has:
   where the Dashboard's own counts stand: when the Validator step did not run,
   or when the Validator has no report for any of the publisher's files.
 
-The "Publish adjusted figures" workflow runs `run.sh` every day and publishes
-the `adjusted` folder with GitHub Pages. It takes the key from the repository
-secret `VALIDATOR_API_KEY`, and keeps what it needs from the Validator's
-reports between runs so that only changed files are fetched again.
+The "Publish adjusted figures" workflow runs `run.sh` four times a day and
+publishes the `adjusted` folder with GitHub Pages. Every run reads the
+Dashboard API afresh. It queries IATI Tables in full only on the first run
+after IATI Tables has downloaded the IATI data again, which happens about once
+a day, and reuses those results until then. It takes the key from the
+repository secret `VALIDATOR_API_KEY`, and keeps what it needs from the
+Validator's reports between runs so that only changed files are fetched again.
