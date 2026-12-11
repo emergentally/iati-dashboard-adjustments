@@ -71,6 +71,10 @@ Each `adjusted/<publisher>.json` has:
   statistics.
 - `data_downloaded`: when the IATI data behind the recalculated figures was
   downloaded.
+- `download_errors_by_type`: the Dashboard API's counts of files by download
+  result, unchanged, as they stood when the ratings were calculated. A page
+  that shows the Availability rating from this file can show the download
+  failures that rating was based on.
 - `gherkin_tests_hierarchy_exclusions` and `hierarchy_exclusions_by_test`: for
   a publisher with exclusions listed test by test, the results of the
   indicators concerned and the levels each test is left out at.

@@ -34,6 +34,9 @@ For each publisher it writes adjusted/<publisher>.json with these keys:
   data_downloaded                     when the IATI data behind the
                                       recalculated figures was downloaded
   calculated                          when these figures were calculated
+  download_errors_by_type             the Dashboard's counts of files by
+                                      download result, as they stood when the
+                                      ratings were calculated
   validation_summary_precalc          the recalculated counts of files and of
                                       files with errors; left out where the
                                       Dashboard's own counts stand
@@ -190,6 +193,8 @@ def main():
             output["hierarchy_exclusions_by_test"] = exclusions
         adjusted = assess(stats, non_gherkin, summary, gherkin)
         output.update({"assessment_new": adjusted, "data_downloaded": downloaded, "calculated": calculated})
+        if "download_errors_by_type" in stats:
+            output["download_errors_by_type"] = stats["download_errors_by_type"]
         (OUT_DIR / f"{publisher}.json").write_text(json.dumps(output, indent=1))
 
         before, after = categories(assess(stats)), categories(adjusted)
