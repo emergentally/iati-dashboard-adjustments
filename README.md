@@ -23,6 +23,10 @@ It is meant to be deleted once the Dashboard applies these rules itself.
 
 Each script's opening comment sets out the rules it applies. Everything else
 in a publisher's assessment is taken from the Dashboard API unchanged.
+`adjusted_assessments.py` also publishes `assessments.json`: each publisher's
+overall rating and its rating on each dimension, with the same
+`data_downloaded` and `calculated` as the publisher files, for pages that list
+many publishers.
 `validator_rules.py` also publishes `validator_rules.json` for the frontend to
 show: the error rules the consultation reviewed, those kept as errors and
 those in `validator_rules_no_longer_errors.txt`, each marked as counted or not.

@@ -49,6 +49,9 @@ For each publisher it writes adjusted/<publisher>.json with these keys:
 The last two are left out for a publisher with no exclusions listed test by
 test.
 
+adjusted/assessments.json, with every publisher's overall rating and its
+rating on each dimension, for pages that list many publishers;
+
 and adjusted_assessments.csv, which sets the Dashboard's ratings beside the
 adjusted ones.
 
@@ -169,7 +172,7 @@ def main():
     downloaded = data_downloaded(refresh=False)
     calculated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     OUT_DIR.mkdir(exist_ok=True)
-    rows = []
+    rows, assessments = [], {}
     for snapshot in snapshots:
         publisher = snapshot.name[:-len(".json.gz")]
         stats = json.load(gzip.open(snapshot))["stats"]
@@ -197,6 +200,10 @@ def main():
             output["download_errors_by_type"] = stats["download_errors_by_type"]
         (OUT_DIR / f"{publisher}.json").write_text(json.dumps(output, indent=1))
 
+        assessments[publisher] = {"overall": adjusted["overall"]["category"],
+                              **{name: dimension["category"] if dimension else None
+                                 for name, dimension in adjusted["dimensions"].items()}}
+
         before, after = categories(assess(stats)), categories(adjusted)
         row = {"publisher": publisher}
         for name in before:
@@ -205,6 +212,9 @@ def main():
         changed = [name for name in before if before[name] != after[name]]
         if changed:
             print(f"{publisher:28}" + ", ".join(f"{name}: {before[name]} to {after[name]}" for name in changed))
+
+    (OUT_DIR / "assessments.json").write_text(json.dumps(
+        {"data_downloaded": downloaded, "calculated": calculated, "publishers": assessments}, indent=1))
 
     with OUT.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
